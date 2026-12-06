@@ -229,5 +229,5 @@ Created and maintained by
 [LinkedIn](https://www.linkedin.com/in/oeadeyan) ·
 [Security contact](mailto:omobolaji.adeyan@gmail.com)
 
-A [FreNiMi](https://frenimi.com) product, released under the
+A product of [FreNiMi LLC](https://frenimi.com), released under the
 [MIT License](LICENSE). Citation metadata is available in [CITATION.cff](CITATION.cff).
