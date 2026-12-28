@@ -11,13 +11,12 @@ fixtures, and evaluation criteria can be reviewed before code changes.
 
 | Priority | Intended outcome | Evidence required |
 | --- | --- | --- |
-| Offline domain reputation | Reduce false positives on legitimate branded subdomains and security-heavy paths without weakening phishing recall | Licensed or redistributable data source, stress-test improvement, and recall comparison |
-| Unicode confusable matching | Detect hostname impersonation beyond the current punycode and Unicode-presence signals | Named brand-confusable fixtures plus legitimate internationalized-domain negatives |
+| Keyword-heavy paths | Stop flagging ordinary account and identity paths as `SUSPICIOUS` without weakening phishing recall | Licensed or redistributable data source, stress-test improvement, and recall comparison |
 | Benchmark expansion | Improve coverage beyond small regression fixtures while keeping provenance and sanitization reviewable | Dated source, license record, confusion matrix, and documented sampling limits |
-| Release consolidation | Publish the current REST server, browser demo, extension prototype, domain-age signals, and scoring fixes as a versioned release | Full Python matrix, JS parity, package inspection, checksums, provenance, and release notes |
 
-## Recently Shipped on `main`
+## Shipped in `v0.6.0`
 
+- Brand impersonation, lookalike letters, and fake `.com` subdomains.
 - Query-string-aware URL scoring and a realistic false-positive stress test.
 - Opt-in RDAP domain-age signals, including conservative risk reduction for
   established domains.
@@ -29,7 +28,7 @@ fixtures, and evaluation criteria can be reviewed before code changes.
 - Stable Python API documentation for URL and email scoring.
 - Public-safe benchmark provenance and dated live-traffic evaluation notes.
 
-## Stable Release Line (`v0.5.1`)
+## Since `v0.5.1`
 
 - URL, email, and `.eml` analysis.
 - Redirect-chain tracing with SSRF protections.

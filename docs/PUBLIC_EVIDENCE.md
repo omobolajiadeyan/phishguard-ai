@@ -9,7 +9,7 @@ that evidence, and what would strengthen future adoption.
 | Evidence | Location | Notes |
 | --- | --- | --- |
 | GitHub Marketplace Action | https://github.com/marketplace/actions/phishguard-ai-phishing-detector | Reusable action for CI-based URL and email scanning. |
-| Latest release | https://github.com/omobolajiadeyan/phishguard-ai/releases/tag/v0.5.1 | Published release with installable package artifacts. |
+| Latest release | https://github.com/omobolajiadeyan/phishguard-ai/releases/tag/v0.6.0 | Published release with installable package artifacts. |
 | Project benchmark | [BENCHMARK.md](BENCHMARK.md) | Regression fixture metrics, live-traffic recall validation, and a realistic false-positive stress test that found and fixed a severe gap (see below) — reconfirmed on an independent fresh data pull hours later, not measured once and assumed stable. |
 | Detection model | [DETECTION_MODEL.md](DETECTION_MODEL.md) | Feature semantics, limitations, scoring-change requirements, the opt-in RDAP domain-age lookup, and the query-string scoping fix. |
 | Browser demo | [omobolajiadeyan.github.io/phishguard-ai](https://omobolajiadeyan.github.io/phishguard-ai/) | Redesigned 2026-08-24 with a distinct visual identity; verified live and rendering correctly (Playwright, dark/light, both tabs, zero console errors). |

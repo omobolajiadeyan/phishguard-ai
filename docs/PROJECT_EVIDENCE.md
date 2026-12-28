@@ -5,6 +5,11 @@ PhishGuard AI. Counts are a dated snapshot, not claims of production adoption.
 
 ## Technical Evidence
 
+Update, December 28, 2026 (v0.6.0): the full suite is 210 tests, all passing
+with no expected failures, and the branded-path fixture is 7/8 clean. Current
+live-data results are in [BENCHMARK.md](BENCHMARK.md) under "Brand and Hostname
+Signals". The rest of this section records the August snapshot.
+
 Snapshot re-verified three times on August 24, 2026 (previous snapshot: July
 28, 2026): once against `main` after #99–#103 (the false-positive
 rearchitecture — see "False-Positive Rearchitecture Evidence" below), again

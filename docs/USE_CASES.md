@@ -11,7 +11,7 @@ documentation, issue templates, or generated artifacts.
 
 ```yaml
 - name: Scan URL with PhishGuard AI
-  uses: omobolajiadeyan/phishguard-ai@v0.5.1
+  uses: omobolajiadeyan/phishguard-ai@v0.6.0
   with:
     url: http://192.0.2.10/secure-login/verify
     sarif-output: phishguard-results.sarif

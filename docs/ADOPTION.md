@@ -35,7 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Scan repository URL fixtures
-        uses: omobolajiadeyan/phishguard-ai@v0.5.1
+        uses: omobolajiadeyan/phishguard-ai@v0.6.0
         with:
           urls-file: .github/phishguard-urls.txt
           sarif-output: phishguard-results.sarif

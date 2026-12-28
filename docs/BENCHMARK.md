@@ -528,3 +528,36 @@ recall against a rotating daily phishing feed is expected to vary run to
 run), but stay in the same range with no directional regression. The wheel
 was also rebuilt and inspected a second time
 (`python -m build --wheel`), confirming packaging held.
+
+## Brand and Hostname Signals (2026-12-28)
+
+Before this change the model called Google, Microsoft and Bank of America's own
+sign-in pages `PHISHING`, and called `usps-redelivery-fee.com` and
+`e-zpass.com-tollbill.vip` `SAFE`.
+
+Data, all retrieved 2026-12-28 and none of it committed here:
+
+- Phishing.Database active links, one URL per hostname, shuffled with a fixed
+  seed. 3,000 URLs were used to choose signals. A separate 3,000 were held out.
+- The OpenPhish free feed (219 URLs), not used for choosing signals.
+- Tranco top 1 million, for popular domains.
+
+| Metric | v0.5.1 line (`main` before) | v0.6.0 |
+| --- | --- | --- |
+| Held-out phishing flagged | 56.1% | **65.9%** |
+| Held-out phishing called `PHISHING` | 39.8% | **50.4%** |
+| OpenPhish flagged / `PHISHING` | 53.0% / 32.0% | 57.1% / 42.0% |
+| Stress test, 3,000 domains, flagged | 21.3% | **10.9%** |
+| Stress test, 3,000 domains, `PHISHING` | 10.3% | **0.6%** |
+| `accounts.{domain}/signin` flagged | 68.5% | 4.3% |
+| `secure.{domain}/login` flagged | 24.1% | 3.4% |
+| `/support/account/security/verify-identity` flagged / `PHISHING` | 100% / 100% | 96.9% / 4.0% |
+| Home pages of 2,000 mid-ranked domains flagged | 0.0% | 0.1% |
+
+What remains: about a third of phishing URLs are missed. Most sit on hacked
+sites or random names with nothing suspicious in the address itself, which a
+string-only model cannot see. The phishing lists also contain some dead or
+mislabelled entries, so these are snapshots rather than accuracy claims.
+
+The Python and JavaScript versions were compared on 12,224 of these URLs with
+no score differences.
