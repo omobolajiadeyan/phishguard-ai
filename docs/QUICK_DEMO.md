@@ -8,7 +8,7 @@ offline and do not send the input to a remote service. The optional
 
 ```bash
 python -m pip install \
-  https://github.com/omobolajiadeyan/phishguard-ai/releases/download/v0.5.1/phishguard_ai-0.5.1-py3-none-any.whl
+  https://github.com/omobolajiadeyan/phishguard-ai/releases/download/v0.6.0/phishguard_ai-0.6.0-py3-none-any.whl
 ```
 
 ## 2. Compare a Legitimate and Suspicious URL
@@ -34,7 +34,7 @@ For GitHub Code Scanning and CI usage, follow the
 
 ## Email Authentication Results
 
-SPF, DKIM, and DMARC analysis is included in `v0.5.1`. Analyze a synthetic
+SPF, DKIM, and DMARC analysis is included in `v0.6.0`. Analyze a synthetic
 header value:
 
 ```bash

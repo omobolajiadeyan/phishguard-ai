@@ -62,7 +62,8 @@ class UrlScoringTests(unittest.TestCase):
             "https://xn--pple-43d.example/login/verify"
         )
 
-        self.assertEqual(classify(probability), "SUSPICIOUS")
+        self.assertEqual(classify(probability), "PHISHING")
+        self.assertEqual(features["brand_impersonation"], 1)
         self.assertEqual(features["has_punycode"], 1)
         self.assertEqual(features["phishing_keywords"], 2)
 
@@ -105,19 +106,11 @@ class RealisticSecurityUrlFalsePositiveTests(unittest.TestCase):
                     "path should not alone be enough to reach the highest verdict",
                 )
 
-    @unittest.expectedFailure
-    def test_keyword_dense_path_without_query_string_is_a_known_gap(self):
-        """NOT fixed by the query-string scoping change, and deliberately
-        not chased with a weight tweak: this path has no query string at
-        all, so the fix above doesn't touch it. The score is driven by
-        phishing_keywords density (4 matches: support/account/security/
-        verify) plus base path length -- tuning either down to pass this
-        one case risked weakening real phishing detection without a
-        domain-reputation signal to tell a real branded path from an
-        imitation of one (see docs/DETECTION_MODEL.md's Known
-        Limitations). Tracked here with @expectedFailure rather than
-        deleted, so it stays visible in the suite and this decorator must
-        be removed -- not silently left stale -- once a fix lands.
+    def test_keyword_dense_path_without_query_string_is_not_phishing(self):
+        """Tracked as an expected failure until 2026-12-28, when keywords in
+        the path were weighted below keywords in the registered name. It
+        still lands in SUSPICIOUS: see docs/DETECTION_MODEL.md's Known
+        Limitations.
         """
         probability, _ = score_url(
             "https://fabrikam.example/support/account/security/verify-identity"

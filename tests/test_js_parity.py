@@ -18,6 +18,7 @@ import subprocess
 import unittest
 from pathlib import Path
 
+import features
 from model import classify, score_email, score_url
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -62,6 +63,19 @@ URL_CASES = [
     "https://example.com/verify/😀",
     "https://mybank-verify.pages.dev/",
     "https://vercel.app/",
+    "https://login.microsoftonline.com/common/oauth2/authorize",
+    "https://www.google.com/url?q=https%3A%2F%2Fevil.example",
+    "https://sites.google.com/view/account-verify",
+    "https://apple.com.id-verify.cc/",
+    "https://usps.com-revz.xin/i",
+    "https://steamcommunlty.com/gift",
+    "https://xn--pypal-4ve.com/",
+    "https://\u0440\u0430\u0443\u0440\u0430l.com/",
+    "https://xn--99999999.com/",
+    "https://wells-fargo-alerts.example/",
+    "https://x.blogspot.co.at/",
+    "https://dns.google/",
+    "https://a.replit.app/",
 ]
 
 EMAIL_CASES = [
@@ -81,6 +95,7 @@ EMAIL_CASES = [
         "mx.example; spf=pass; dkim=pass; dmarc=pass",
     ),
     ("Hello 😀", "A Unicode parity fixture.", None),
+    ("FINAL NOTICE", "PAY NOW or lose access. ACT TODAY", None),
 ]
 
 
@@ -108,6 +123,39 @@ def _run_js(payload: dict, script_path: Path) -> dict:
         check=True,
     )
     return json.loads(result.stdout)
+
+
+@unittest.skipUnless(shutil.which("node"), "node is not available on PATH")
+class JsPortSharedDataTests(unittest.TestCase):
+    """The lists themselves must match: a missing entry only shows up in the
+    scoring tests above if a test URL happens to use it."""
+
+    def test_lists_match_python(self):
+        expected = {
+            "phishingKeywords": sorted(features.PHISHING_KEYWORDS),
+            "suspiciousTlds": sorted(features.SUSPICIOUS_TLDS),
+            "freeHostingSuffixes": sorted(features.FREE_HOSTING_SUFFIXES),
+            "topDomains": sorted(features.TOP_DOMAINS),
+            "brandDomains": {k: list(v) for k, v in features.BRAND_DOMAINS.items()},
+            "userContentHosts": sorted(features.USER_CONTENT_HOSTS),
+            "brandTlds": sorted(features.BRAND_TLDS),
+            "confusables": features.CONFUSABLES,
+        }
+        script = (
+            "const P = require(process.argv[1]);"
+            "process.stdout.write(JSON.stringify(P.SHARED_DATA));"
+        )
+        for label, path in SCORING_JS_PATHS.items():
+            result = subprocess.run(
+                ["node", "-e", script, str(path)],
+                capture_output=True, text=True, timeout=30, check=True,
+            )
+            actual = {
+                key: sorted(value) if isinstance(value, list) else value
+                for key, value in json.loads(result.stdout).items()
+            }
+            with self.subTest(port=label):
+                self.assertEqual(actual, expected)
 
 
 @unittest.skipUnless(shutil.which("node"), "node is not available on PATH")

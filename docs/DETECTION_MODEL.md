@@ -22,7 +22,16 @@ as the measured probability that a target is malicious.
 - IP-address hosts and explicit ports
 - HTTPS presence
 - Suspicious top-level domains
-- Phishing-related words
+- Phishing-related words anywhere in the URL (small weight, counted up to
+  three) and in the registered name (larger weight)
+- Brand names used on a domain that brand does not own
+  (`brand_impersonation`), including digits for letters (`amaz0n`), Cyrillic
+  and Greek lookalike letters, and one wrong letter in a long name
+- A fake `.com` before the real domain (`deceptive_subdomain`), as in
+  `apple.com.id-verify.cc`
+- A listed brand's own domain (`known_brand_domain`), which lowers risk. It is
+  withheld from pages anyone can publish, such as `sites.google.com`, and from
+  links that carry another URL in the query string
 - Digit and special-character density (also scored on `scheme://host/path`
   only, for the same reason as `url_length`)
 - Query-string length and parameter count (`query_length`,
@@ -48,8 +57,8 @@ Age (RDAP)" below.
 
 IDN indicators are contextual signals with deliberately modest weights.
 Internationalized domains are legitimate and are not classified as phishing
-from either indicator alone. Confusable-character and brand-impersonation
-matching are not currently implemented.
+from either indicator alone. Lookalike letters raise risk only when they spell
+a listed brand.
 
 ### Public-suffix-aware subdomain depth
 
@@ -331,7 +340,10 @@ cannot distinguish an improvement from overfitting.
   many lookups legitimately resolve to "unknown" rather than an age.
 - It parses supplied authentication results but does not independently
   validate SPF, DKIM, DMARC, DNS policy, or cryptographic signatures.
-- Unicode confusable-character and brand-impersonation matching are not implemented.
+- Brand matching covers only the brands listed in `features.py`. A brand can
+  also own a domain missing from that list: 70 of the 60,000 most popular
+  domains carried a listed brand name this way on 2026-12-28, some official
+  and some fan or partner sites. On its own the signal gives `SUSPICIOUS`.
 - The current regression set is small and is not a population-level accuracy
   benchmark. The live-traffic validations (free-hosting, domain age) are
   larger and use real, dated samples, but are still snapshots, not a
@@ -357,6 +369,11 @@ cannot distinguish an improvement from overfitting.
   with `password_reset_link` (previously 100%/100%) down to 4.3%/0.3%. See
   docs/BENCHMARK.md's "False-Positive Stress Test" for the full before/after
   table and methodology.
+- **Update, 2026-12-28 (v0.6.0):** the branded-subdomain gap described below
+  is now small (`accounts.{domain}` 68.5%→4.3% flagged), and the keyword-dense
+  path rarely reaches `PHISHING` (100%→4.0%), but 96.9% of those paths are
+  still `SUSPICIOUS`. The two entries below record the earlier state. See
+  docs/BENCHMARK.md's "Brand and Hostname Signals".
 - **Two categories in that same stress test are not fixed by the query-string
   change above**, named rather than hidden: (1) `subdomain_count` still
   penalizes branded subdomains like `accounts.{domain}` (69.0% flagged) and

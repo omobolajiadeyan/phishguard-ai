@@ -4,6 +4,35 @@ All notable changes to PhishGuard AI are documented here.
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-28
+
+This release also includes everything listed below that was on `main` but never
+released: the browser demo, the extension prototype, the REST server, domain
+age, and the query-string fixes.
+
+### Added
+
+- Brand impersonation, lookalike letters (Cyrillic and Greek), fake `.com`
+  subdomains, and trust for listed brands' own domains.
+- Nine more high-risk domain endings and twelve more free hosts, chosen from
+  live data. Blogspot is recognised on every country ending.
+- A test that the Python and JavaScript lists match, not only their scores.
+
+### Changed
+
+- Phishing words in a path count for less than the same words in the
+  registered name. Real sign-in pages at Google, Microsoft and Bank of America
+  now score `SAFE`.
+- **Scores change for most URLs.** Review any threshold of your own that uses
+  the raw probability.
+
+### Fixed
+
+- The all-capitals email signal was always zero, because the text was
+  lowercased before it was checked.
+- The JavaScript versions were missing `replit.app` and `replit.dev`.
+- Lookalike domains are now found behind a subdomain.
+
 ### Added
 
 - **Redesigned browser demo UI** (`web/index.html`, `web/style.css`,

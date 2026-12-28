@@ -21,7 +21,8 @@ URL_WEIGHTS = {
     "special_char_count":    0.06,   # many special chars = obfuscation
     "has_https":            -0.20,   # HTTPS slightly reduces suspicion
     "digit_ratio":           0.60,   # high digit ratio = suspicious
-    "phishing_keywords":     0.25,   # each matching keyword adds weight
+    "phishing_keywords":     0.10,   # anywhere in the URL. Was 0.25; "login" and "account" are normal in a real path
+    "hostname_keywords":     0.25,   # the same words in the hostname, which the attacker chose
     "path_depth":            0.04,   # deep paths can hide payloads
     "suspicious_tld":        0.70,   # .xyz/.tk etc highly suspicious
     "domain_length":        -0.01,   # short domains slightly safer
@@ -32,6 +33,9 @@ URL_WEIGHTS = {
     "has_opaque_hostname_label": 0.90, # long compact labels can indicate generated hosts
     "typosquatting_score":   0.65,   # close edit-distance match to a known brand. Was 0.85; lowered so a lone typosquat hit with no corroborating signal lands in SUSPICIOUS, not PHISHING -- edit-distance-1 collisions against short real domains happen by coincidence (e.g. hicloud.com vs icloud.com) more often than the raw distance-1 signal implies. Does not fully solve that collision (still SUSPICIOUS, not SAFE) -- see docs/DETECTION_MODEL.md's Known Limitations.
     "on_free_hosting_platform": 0.70, # disposable free-hosting subdomain (pages.dev, netlify.app, etc.)
+    "brand_impersonation":   0.75,   # brand name on a domain that brand doesn't own
+    "deceptive_subdomain":   0.75,   # fake ".com" before the real domain
+    "known_brand_domain":   -0.90,   # a listed brand's own domain, excluding user-published pages
     # redirect chain features — only present when --follow-redirects is used
     "redirect_crossed_domain": 0.65, # chain left the original domain
     "redirect_hops":           0.05, # each hop adds marginal suspicion

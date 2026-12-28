@@ -25,7 +25,10 @@ const PhishGuardScoring = (() => {
     "access", "validate", "authorize", "recover", "unlock", "limited",
   ];
 
-  const SUSPICIOUS_TLDS = [".xyz", ".top", ".click", ".tk", ".ml", ".ga", ".cf", ".gq", ".pw"];
+  const SUSPICIOUS_TLDS = [
+    ".bond", ".buzz", ".cf", ".cfd", ".click", ".cyou", ".ga", ".gq", ".icu",
+    ".ml", ".pw", ".qpon", ".tk", ".top", ".vip", ".vu", ".xin", ".xyz",
+  ];
   const COMMON_PRESENTATION_SUBDOMAINS = new Set(["www", "m", "mobile"]);
 
   // Free/throwaway hosting platforms commonly abused for disposable
@@ -34,9 +37,12 @@ const PhishGuardScoring = (() => {
   // Tranco top-1000 domains. See docs/BENCHMARK.md.
   const FREE_HOSTING_SUFFIXES = [
     "pages.dev", "netlify.app", "vercel.app", "herokuapp.com", "glitch.me",
-    "repl.co", "weebly.com", "wixsite.com", "blogspot.com", "web.app",
-    "firebaseapp.com", "000webhostapp.com", "weeblysite.com",
-    "github.io", "surge.sh", "onrender.com", "workers.dev",
+    "repl.co", "replit.app", "replit.dev", "weebly.com", "wixsite.com",
+    "blogspot.com", "web.app", "firebaseapp.com", "000webhostapp.com",
+    "weeblysite.com", "github.io", "surge.sh", "onrender.com", "workers.dev",
+    "xsph.ru", "swtest.ru", "duckdns.org", "hyperphp.com", "webcindario.com",
+    "appspot.com", "cprapid.com", "r2.dev", "ic0.app", "ngrok.io",
+    "ngrok-free.app", "ngrok-free.dev",
   ];
 
   const TOP_DOMAINS = [
@@ -52,6 +58,70 @@ const PhishGuardScoring = (() => {
     "steamcommunity.com", "twilio.com", "cloudflare.com", "heroku.com",
   ];
   const TOP_DOMAIN_SET = new Set(TOP_DOMAINS);
+
+  // --- Brand data: must match features.py (tests/test_js_parity.py checks) ---
+
+  const BRAND_DOMAINS = {
+    "google": ["google.com", "googleapis.com", "googleusercontent.com", "googlevideo.com", "google-analytics.com", "googletagmanager.com", "googlesyndication.com", "googleadservices.com", "googletagservices.com", "googledomains.com", "googlesource.com", "googlemail.com", "withgoogle.com", "googlezip.net", "googleblog.com", "googlehosted.com", "googlecode.com", "googlegroups.com", "googleapis.cn", "googlebot.com", "thinkwithgoogle.com", "googleusercontent.cn"],
+    "microsoft": ["microsoft.com", "microsoftonline.com", "microsoftonline-p.com", "microsoftpersonalcontent.com", "microsoftstream.com", "microsoftedge.com", "onmicrosoft.com", "microsoft365.com", "s-microsoft.com", "microsoftonline.us", "microsoftonline.cn", "microsoftazuread-sso.com", "microsoftapp.net", "microsoftstore.com", "microsofttranslator.com"],
+    "office365": ["office365.com"],
+    "outlook": ["outlook.com"],
+    "onedrive": ["onedrive.com"],
+    "sharepoint": ["sharepoint.com", "sharepointonline.com"],
+    "facebook": ["facebook.com", "facebook.net", "facebookmail.com"],
+    "instagram": ["instagram.com", "cdninstagram.com"],
+    "whatsapp": ["whatsapp.com", "whatsapp.net"],
+    "telegram": ["telegram.org", "telegram.me"],
+    "linkedin": ["linkedin.com"],
+    "netflix": ["netflix.com", "netflix.net", "netflixstudios.com"],
+    "spotify": ["spotify.com", "spotifycdn.com", "byspotify.com"],
+    "amazon": ["amazon.com", "amazonaws.com", "amazontrust.com", "amazonvideo.com", "amazon-adsystem.com", "amazonses.com", "amazonpay.com", "amazoncognito.com", "amazonmusic.com", "media-amazon.com", "ssl-images-amazon.com", "images-amazon.com", "aboutamazon.com", "amazonalexa.com", "amazonsilk.com", "amazonworkspaces.com", "amazongames.com", "payments-amazon.com"],
+    "paypal": ["paypal.com", "paypalobjects.com", "paypal.me", "paypal-community.com"],
+    "icloud": ["icloud.com", "icloud-content.com"],
+    "appleid": [],
+    "apple": ["apple.com", "apple-dns.net", "applemusic.com", "cdn-apple.com", "apple-cloudkit.com", "apple-mapkit.com"],
+    "coinbase": ["coinbase.com"],
+    "binance": ["binance.com", "binance.us", "binance.org"],
+    "metamask": ["metamask.io"],
+    "trezor": ["trezor.io"],
+    "ledger": ["ledger.com"],
+    "roblox": ["roblox.com"],
+    "steamcommunity": ["steamcommunity.com"],
+    "wellsfargo": ["wellsfargo.com", "wellsfargomedia.com"],
+    "bankofamerica": ["bankofamerica.com"],
+    "chase": ["chase.com"],
+    "docusign": ["docusign.com", "docusign.net"],
+    "dropbox": ["dropbox.com", "dropboxusercontent.com", "dropboxapi.com", "dropboxstatic.com", "dropbox-dns.com", "getdropbox.com"],
+    "usps": ["usps.com", "uspis.gov"],
+    "fedex": ["fedex.com"],
+    "dhl": ["dhl.com", "dhl.de"],
+    "dpd": ["dpd.com", "dpd.de", "dpd.co.uk"],
+    "evri": ["evri.com"],
+    "ezpass": ["e-zpassny.com", "ezpassnj.com", "e-zpassiag.com", "ezpassva.com"],
+  };
+  const AMBIGUOUS_BRANDS = new Set(["apple", "chase", "ledger", "outlook", "telegram"]);
+  const BRAND_TLDS = ["google", "microsoft", "apple", "amazon", "dhl", "netflix", "chase"];
+  const WHOLE_TOKEN_BRANDS = new Set(["icloud", "ledger", "trezor"]);
+  const USER_CONTENT_HOSTS = [
+    "sites.google.com", "docs.google.com", "drive.google.com", "forms.google.com",
+    "script.google.com", "storage.googleapis.com",
+    "firebasestorage.googleapis.com", "googleusercontent.com",
+    "translate.google.com", "amazonaws.com", "sharepoint.com", "dropbox.com",
+    "dropboxusercontent.com", "github.com", "forms.office.com", "onedrive.com",
+    "live.com", "microsoftpersonalcontent.com", "shopify.com", "salesforce.com",
+    "adobe.com", "docusign.net", "telegram.me", "cloudflare.com", "heroku.com",
+    "etsy.com", "ebay.com", "discord.com", "slack.com", "zoom.us", "facebook.com",
+    "instagram.com", "twitter.com", "linkedin.com", "youtube.com", "reddit.com",
+    "tiktok.com", "pinterest.com", "twitch.tv", "steamcommunity.com",
+    "onmicrosoft.com", "googlegroups.com", "googlecode.com", "roblox.com",
+    "paypal.me", "amazoncognito.com", "withgoogle.com",
+  ];
+  const CONFUSABLES = {"\u0430": "a", "\u0435": "e", "\u043e": "o", "\u0440": "p", "\u0441": "c", "\u0443": "y", "\u0445": "x", "\u0456": "i", "\u0458": "j", "\u0455": "s", "\u04bb": "h", "\u0501": "d", "\u051b": "q", "\u051d": "w", "\u04cf": "l", "\u043a": "k", "\u043c": "m", "\u0442": "t", "\u0432": "b", "\u043d": "h", "\u03bf": "o", "\u03b1": "a", "\u03bd": "v", "\u03c1": "p", "\u03b9": "i", "\u03ba": "k", "\u0131": "i", "\u0261": "g"};
+  const LOOKALIKE_DIGITS = { 0: "o", 1: "l", 3: "e", 4: "a", 5: "s", 7: "t" };
+  const BRAND_SUBSTRING_MIN_LENGTH = 6;
+  const BRAND_LOOKALIKE_MIN_LENGTH = 8;
+  const KEYWORD_CAP = 3;
+  const OFFICIAL_BRAND_DOMAINS = new Set(Object.values(BRAND_DOMAINS).flat());
 
   // --- URL features -------------------------------------------------
 
@@ -205,7 +275,8 @@ const PhishGuardScoring = (() => {
     // A trailing root dot ("pages.dev.") is valid DNS syntax for the same
     // name but would otherwise slip past a plain endsWith() check.
     const hostname = safeHostname(url).replace(/\.+$/, "");
-    return FREE_HOSTING_SUFFIXES.some((s) => hostname.endsWith("." + s)) ? 1 : 0;
+    if (FREE_HOSTING_SUFFIXES.some((s) => hostname.endsWith("." + s))) return 1;
+    return hostname.split(".").slice(1).includes("blogspot") ? 1 : 0;
   }
 
   function hasIpAddress(url) {
@@ -248,7 +319,116 @@ const PhishGuardScoring = (() => {
     for (const kw of PHISHING_KEYWORDS) {
       if (lower.includes(kw)) count += 1;
     }
-    return count;
+    return Math.min(count, KEYWORD_CAP);
+  }
+
+  function hostnameKeywordCount(url) {
+    const hostname = brandHostname(url);
+    const name = PhishGuardPsl.registrableDomain(hostname) || hostname;
+    return Math.min(PHISHING_KEYWORDS.filter((kw) => name.includes(kw)).length, KEYWORD_CAP);
+  }
+
+  function brandHostname(url) {
+    return safeHostname(url).replace(/\.+$/, "");
+  }
+
+  function lastLabel(hostname) {
+    return hostname.slice(hostname.lastIndexOf(".") + 1);
+  }
+
+  function onOfficialBrandDomain(hostname) {
+    const labels = hostname.split(".");
+    return labels.some((_, i) => OFFICIAL_BRAND_DOMAINS.has(labels.slice(i).join(".")));
+  }
+
+  function knownBrandDomain(url) {
+    const hostname = brandHostname(url);
+    const registrable = PhishGuardPsl.registrableDomain(hostname);
+    if (
+      !onOfficialBrandDomain(hostname) &&
+      !TOP_DOMAIN_SET.has(registrable) &&
+      !BRAND_TLDS.includes(lastLabel(hostname))
+    ) return 0;
+    if (USER_CONTENT_HOSTS.some((h) => hostname === h || hostname.endsWith("." + h))) return 0;
+    const query = pythonLikeUrlParse(url).query.toLowerCase();
+    return query.includes("://") || query.includes("%3a%2f%2f") ? 0 : 1;
+  }
+
+  function deceptiveSubdomain(url) {
+    const hostname = brandHostname(url);
+    const registrable = PhishGuardPsl.registrableDomain(hostname);
+    if (!registrable) return 0;
+    if (registrable.startsWith("com-")) return 1;
+    const labels = hostname.slice(0, hostname.length - registrable.length).split(".");
+    return labels.some((label) => /^(com|gov)(-|$)/.test(label)) ? 1 : 0;
+  }
+
+  // RFC 3492 decoder, for reading "xn--" labels the way Python's codec does.
+  function decodePunycode(input) {
+    const split = input.lastIndexOf("-");
+    const output = split > 0 ? Array.from(input.slice(0, split)) : [];
+    let n = 128, i = 0, bias = 72;
+    for (let pos = split > 0 ? split + 1 : 0; pos < input.length;) {
+      const start = i;
+      for (let w = 1, k = 36; ; k += 36) {
+        if (pos >= input.length) return null;
+        const code = input.charCodeAt(pos++);
+        const digit = code >= 48 && code <= 57 ? code - 22 : code >= 97 && code <= 122 ? code - 97 : -1;
+        if (digit < 0) return null;
+        i += digit * w;
+        const t = k <= bias ? 1 : k >= bias + 26 ? 26 : k - bias;
+        if (digit < t) break;
+        w *= 36 - t;
+      }
+      const size = output.length + 1;
+      let delta = start === 0 ? Math.floor(i / 700) : Math.floor((i - start) / 2);
+      delta += Math.floor(delta / size);
+      let k = 0;
+      while (delta > 455) { delta = Math.floor(delta / 35); k += 36; }
+      bias = k + Math.floor((36 * delta) / (delta + 38));
+      n += Math.floor(i / size);
+      i %= size;
+      if (n > 0x10ffff) return null;
+      output.splice(i++, 0, String.fromCodePoint(n));
+    }
+    return output.join("");
+  }
+
+  function latinLookalike(rawLabel) {
+    const label = rawLabel.startsWith("xn--") ? decodePunycode(rawLabel.slice(4)) : rawLabel;
+    if (label === null || /^[\x00-\x7f]*$/.test(label)) return "";
+    const plain = Array.from(label).map((ch) => CONFUSABLES[ch] || ch).join("");
+    return /^[\x00-\x7f]*$/.test(plain) ? plain : "";
+  }
+
+  function brandImpersonation(url) {
+    const hostname = brandHostname(url);
+    const registrable = PhishGuardPsl.registrableDomain(hostname);
+    if (!registrable || onOfficialBrandDomain(hostname)) return 0;
+    if (BRAND_TLDS.includes(lastLabel(hostname))) return 0;
+    const ownerLabel = registrable.split(".")[0];
+    const labels = hostname.split(".");
+    const tokens = hostname.split(/[.-]/).filter(Boolean)
+      .concat(labels.filter((l) => l.includes("-")).map((l) => l.split("-").join("")));
+    const hasOtherSignal = Boolean(deceptiveSubdomain(url) || suspiciousTld(url));
+    const lookalikes = labels.flatMap((l) => latinLookalike(l).split("-")).filter(Boolean);
+    for (const brand of Object.keys(BRAND_DOMAINS)) {
+      if (lookalikes.includes(brand)) return 1;
+      if (ownerLabel === brand) continue;
+      const ambiguous = AMBIGUOUS_BRANDS.has(brand);
+      const supported = hasOtherSignal ||
+        PHISHING_KEYWORDS.some((kw) => kw !== brand && registrable.includes(kw));
+      if (brand.length >= BRAND_LOOKALIKE_MIN_LENGTH && !ambiguous && levenshtein(ownerLabel, brand) === 1) return 1;
+      for (const token of tokens) {
+        const plain = token.replace(/[013457]/g, (d) => LOOKALIKE_DIGITS[d]);
+        const matched = token === brand || plain === brand || (
+          brand.length >= BRAND_SUBSTRING_MIN_LENGTH && !WHOLE_TOKEN_BRANDS.has(brand) &&
+          (token.includes(brand) || plain.includes(brand))
+        );
+        if (matched && (!ambiguous || supported)) return 1;
+      }
+    }
+    return 0;
   }
 
   function pathDepth(url) {
@@ -351,6 +531,8 @@ const PhishGuardScoring = (() => {
     let hostname = safeHostname(url);
     let domain = hostname.startsWith("www.") ? hostname.slice(4) : hostname;
     if (!domain || TOP_DOMAIN_SET.has(domain)) return 0.0;
+    domain = PhishGuardPsl.registrableDomain(domain) || domain;
+    if (TOP_DOMAIN_SET.has(domain) || OFFICIAL_BRAND_DOMAINS.has(domain)) return 0.0;
 
     let minDist = Infinity;
     for (const ref of TOP_DOMAINS) {
@@ -373,6 +555,7 @@ const PhishGuardScoring = (() => {
       has_https: hasHttps(url),
       digit_ratio: digitRatio(url),
       phishing_keywords: phishingKeywordCount(url),
+      hostname_keywords: hostnameKeywordCount(url),
       path_depth: pathDepth(url),
       suspicious_tld: suspiciousTld(url),
       domain_length: domainLength(url),
@@ -383,6 +566,9 @@ const PhishGuardScoring = (() => {
       has_opaque_hostname_label: hasOpaqueHostnameLabel(url),
       typosquatting_score: typosquattingScore(url),
       on_free_hosting_platform: onFreeHostingPlatform(url),
+      brand_impersonation: brandImpersonation(url),
+      deceptive_subdomain: deceptiveSubdomain(url),
+      known_brand_domain: knownBrandDomain(url),
     };
   }
 
@@ -410,7 +596,7 @@ const PhishGuardScoring = (() => {
       if (text.includes(w)) urgencyCount += 1;
     }
     const exclamationCount = (body.match(/!/g) || []).length;
-    const allCapsWords = words.filter(
+    const allCapsWords = `${subject} ${body}`.split(/\s+/).filter(
       (w) => w === w.toUpperCase() && w !== w.toLowerCase() && pythonLength(w) > 2
     ).length;
     const htmlTags = countMatches(/<[a-zA-Z]+/g, body);
@@ -475,7 +661,8 @@ const PhishGuardScoring = (() => {
     special_char_count: 0.06,
     has_https: -0.20,
     digit_ratio: 0.60,
-    phishing_keywords: 0.25,
+    phishing_keywords: 0.10,
+    hostname_keywords: 0.25,
     path_depth: 0.04,
     suspicious_tld: 0.70,
     domain_length: -0.01,
@@ -486,6 +673,9 @@ const PhishGuardScoring = (() => {
     has_opaque_hostname_label: 0.90,
     typosquatting_score: 0.65, // was 0.85; lowered so a lone typosquat hit lands in SUSPICIOUS, not PHISHING -- see model.py
     on_free_hosting_platform: 0.70,
+    brand_impersonation: 0.75,
+    deceptive_subdomain: 0.75,
+    known_brand_domain: -0.90,
     redirect_crossed_domain: 0.65,
     redirect_hops: 0.05,
   };
@@ -549,7 +739,13 @@ const PhishGuardScoring = (() => {
   // risk. This is purely additive (no scoring behavior changes) and
   // mirrors model.py, which already exposes these as importable
   // module-level constants in Python.
-  return { scoreUrl, scoreEmail, classify, URL_WEIGHTS, EMAIL_WEIGHTS };
+  const SHARED_DATA = {
+    phishingKeywords: PHISHING_KEYWORDS, suspiciousTlds: SUSPICIOUS_TLDS,
+    freeHostingSuffixes: FREE_HOSTING_SUFFIXES, topDomains: TOP_DOMAINS,
+    brandDomains: BRAND_DOMAINS, userContentHosts: USER_CONTENT_HOSTS,
+    brandTlds: BRAND_TLDS, confusables: CONFUSABLES,
+  };
+  return { scoreUrl, scoreEmail, classify, URL_WEIGHTS, EMAIL_WEIGHTS, SHARED_DATA };
 })();
 
 if (typeof module !== "undefined" && module.exports) {

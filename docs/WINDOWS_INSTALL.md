@@ -40,7 +40,7 @@ Upgrade `pip` and install the verified release wheel:
 ```powershell
 python -m pip install --upgrade pip
 python -m pip install `
-  https://github.com/omobolajiadeyan/phishguard-ai/releases/download/v0.5.1/phishguard_ai-0.5.1-py3-none-any.whl
+  https://github.com/omobolajiadeyan/phishguard-ai/releases/download/v0.6.0/phishguard_ai-0.6.0-py3-none-any.whl
 ```
 
 ## Verify The Command
@@ -85,7 +85,7 @@ Download the wheel from the release page, then verify its GitHub attestation
 with GitHub CLI:
 
 ```powershell
-gh attestation verify .\phishguard_ai-0.5.1-py3-none-any.whl `
+gh attestation verify .\phishguard_ai-0.6.0-py3-none-any.whl `
   --repo omobolajiadeyan/phishguard-ai
 ```
 

@@ -16,16 +16,15 @@ terminal, embed it in Python, add it to GitHub Actions, export JSON or SARIF,
 or use the browser demo.
 
 [Try the live demo](https://omobolajiadeyan.github.io/phishguard-ai/) ·
-[Install v0.5.1](#quick-start) ·
+[Install v0.6.0](#quick-start) ·
 [View on Marketplace](https://github.com/marketplace/actions/phishguard-ai-phishing-detector) ·
 [Review the evidence](docs/PROJECT_EVIDENCE.md) ·
 [Read the detection model](docs/DETECTION_MODEL.md)
 
-![Current PhishGuard AI CLI validation using public-safe inputs](docs/assets/phishguard-demo.svg?v=20260824-3)
+![Current PhishGuard AI CLI validation using public-safe inputs](docs/assets/phishguard-demo.svg?v=20261228-1)
 
 The image shows current CLI output from reserved, public-safe inputs. The
-latest validation completed 199 tests with 2 skips and 1 tracked expected
-failure. Reproduction commands and limitations are recorded in
+latest validation completed 210 tests. Reproduction commands and limitations are recorded in
 [Project Evidence](docs/PROJECT_EVIDENCE.md).
 
 ## From input to reviewable evidence
@@ -55,12 +54,12 @@ statistically trained production model.
 
 ## Quick Start
 
-Python 3.10 or later is required. Install the verified `v0.5.1` wheel from
+Python 3.10 or later is required. Install the verified `v0.6.0` wheel from
 GitHub Releases:
 
 ```bash
 python -m pip install \
-  https://github.com/omobolajiadeyan/phishguard-ai/releases/download/v0.5.1/phishguard_ai-0.5.1-py3-none-any.whl
+  https://github.com/omobolajiadeyan/phishguard-ai/releases/download/v0.6.0/phishguard_ai-0.6.0-py3-none-any.whl
 phishguard --help
 ```
 
@@ -112,7 +111,7 @@ examples.
 
 ```yaml
 - name: Scan URL with PhishGuard AI
-  uses: omobolajiadeyan/phishguard-ai@v0.5.1
+  uses: omobolajiadeyan/phishguard-ai@v0.6.0
   with:
     url: https://example.com
     sarif-output: phishguard-results.sarif
@@ -161,6 +160,8 @@ PhishGuard applies a hand-tuned heuristic model to explainable URL and email
 features, including:
 
 - hostname structure, entropy, IP literals, suspicious TLDs, and path depth;
+- brand names used on domains the brand does not own, lookalike letters and
+  digits, and a fake `.com` placed before the real domain;
 - phishing keywords, typosquatting distance, IDN signals, and free hosting;
 - email urgency, link density, attachment language, and capitalization;
 - optional SPF, DKIM, and DMARC results supplied by a trusted receiver.
@@ -180,8 +181,11 @@ fixture reports 5 true positives and 5 true negatives. These small fixtures
 detect regressions; they are not population-level accuracy or calibration
 claims.
 
-Realistic stress testing also preserves three known false-positive cases in an
-eight-case branded-path fixture. Those gaps are documented instead of hidden.
+On live data from December 28, 2026, version 0.6.0 flags 65.9% of 3,000 held-out
+phishing URLs and misses the rest, mostly pages on hacked but ordinary-looking
+sites. It wrongly flags 10.9% of ordinary sign-in and account links on 3,000
+popular domains, nearly all from one keyword-heavy path shape. Use it as a
+supporting signal, never as the only check.
 For dated live-traffic results, methodology, and rerun commands, see:
 
 - [Project Evidence](docs/PROJECT_EVIDENCE.md)

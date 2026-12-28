@@ -26,6 +26,13 @@ const FEATURE_LABELS = {
   has_https: "Uses HTTPS",
   digit_ratio: "Digit ratio",
   phishing_keywords: "Phishing keyword matches",
+  hostname_keywords: "Phishing keywords in the domain name",
+  query_length: "Query string length",
+  query_param_count: "Query parameters",
+  on_free_hosting_platform: "On a free hosting service",
+  brand_impersonation: "Uses a brand name on another domain",
+  deceptive_subdomain: "Fake .com before the real domain",
+  known_brand_domain: "On a known brand's own domain",
   path_depth: "Path depth",
   suspicious_tld: "Suspicious top-level domain",
   domain_length: "Domain name length",
@@ -57,6 +64,8 @@ const BOOLEAN_FEATURES = new Set([
   "has_ip_address", "has_https", "suspicious_tld", "has_port",
   "has_punycode", "has_unicode_hostname", "has_opaque_hostname_label",
   "has_attachment_mention", "redirect_crossed_domain",
+  "on_free_hosting_platform", "brand_impersonation", "deceptive_subdomain",
+  "known_brand_domain",
 ]);
 
 function formatFeatureName(name) {
